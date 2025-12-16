@@ -1,0 +1,12 @@
+version: "3.8"
+services:
+  wordpress:
+    image: YOUR_DOCKERHUB/wordpress-site:staging
+    container_name: wordpress_staging
+    restart: always
+    ports:
+      - "8081:80"
+    env_file:
+      - ./env/staging.env
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
