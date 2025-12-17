@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "modassirkhan/wordpress-site"
+        IMAGE_NAME = "modassir213/wordpress-site"
         DOCKERHUB_CRED = "dockerhub-creds"
     }
 
@@ -10,15 +10,17 @@ pipeline {
 
         stage('Checkout Code') {
             steps {
-                git branch: 'main', url: 'https://github.com/your-org/wordpress-docker.git'
+                git branch: 'main',
+                url: 'https://github.com/Modassir213/wordpress-docker.git'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh """
+                sh '''
                 docker build -t $IMAGE_NAME:latest .
-                """
+                docker tag $IMAGE_NAME:latest $IMAGE_NAME:staging
+                '''
             }
         }
 
@@ -29,20 +31,30 @@ pipeline {
                     usernameVariable: 'USER',
                     passwordVariable: 'PASS'
                 )]) {
-                    sh """
+                    sh '''
                     echo $PASS | docker login -u $USER --password-stdin
                     docker push $IMAGE_NAME:latest
-                    """
+                    docker push $IMAGE_NAME:staging
+                    '''
                 }
             }
         }
 
         stage('Deploy DEV') {
             steps {
-                sh """
+                sh '''
                 cd deploy
                 ./dev-deploy.sh
-                """
+                '''
+            }
+        }
+
+        stage('Deploy STAGING') {
+            steps {
+                sh '''
+                cd deploy
+                ./staging-deploy.sh
+                '''
             }
         }
     }

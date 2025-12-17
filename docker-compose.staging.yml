@@ -1,12 +1,24 @@
-version: "3.8"
 services:
-  wordpress:
-    image: YOUR_DOCKERHUB/wordpress-site:staging
+  mysql_staging:
+    image: mysql:8.0
+    container_name: mysql_staging
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: wordpress_staging
+    volumes:
+      - mysql-staging-data:/var/lib/mysql
+
+  wordpress_staging:
+    image: modassirkhan213/wordpress-site:staging
     container_name: wordpress_staging
-    restart: always
     ports:
-      - "8081:80"
+      - "8082:80"
     env_file:
       - ./env/staging.env
     volumes:
-      - ./wp-content:/var/www/html/wp-content
+      - ./wp-content-staging:/var/www/html/wp-content
+    depends_on:
+      - mysql_staging
+
+volumes:
+  mysql-staging-data:
